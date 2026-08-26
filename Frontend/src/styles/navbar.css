@@ -1,0 +1,87 @@
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+nav {
+    display: flex;
+    gap: 1rem;
+}
+
+.logo, .navlinks, .action-link {
+    text-decoration: none;
+    font-family: var(--font-primary), sans-serif;
+    color: var(--ice-latte);
+    font-weight: 500;
+}
+
+.logo{
+    font-size: 1.2rem;
+    font-weight: bolder;
+}
+
+.navlinks.active {
+    color: var(--mint-dark);
+}
+
+.navlinks {
+    position: relative;
+}
+
+.navlinks::before {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    content: "";
+    width: 0;
+    border-bottom: 2px solid var(--mint-dark);
+    transform: translateX(-50%);
+    transition: width 0.3s ease;
+}
+
+.navlinks:hover::before {
+    width: 100%;
+}
+
+.action-link {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+
+    background: var(--ice-latte);
+    color: var(--navy);
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.action-link::before{
+    content: "";
+    position: absolute;
+    top: -30px;
+    left: -20px;
+    width: 30px;
+    height: 100px;
+    background: white;
+    transform: translateX(-50px);
+    transition: transform 0.5s ease;
+    z-index: 0;
+}
+
+.action-link:hover::before{
+    transform: translateX(130px);
+}
+
+.action-link span {
+    position: relative;
+    z-index: 1;
+}

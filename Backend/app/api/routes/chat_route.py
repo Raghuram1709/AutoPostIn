@@ -1,0 +1,37 @@
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    UploadFile,
+)
+from fastapi.responses import StreamingResponse
+
+from app.dependencies.auth import get_current_user
+from app.dependencies.services import get_chat_service
+
+from app.schemas.auth import CurrentUser
+from app.services.chat_service import ChatService
+
+router = APIRouter()
+
+
+@router.post("/")
+async def chat(
+    current_user: CurrentUser = Depends(get_current_user),
+    chat_service: ChatService = Depends(get_chat_service),
+
+    conversation_id: str | None = Form(None),
+    message: str = Form(...),
+    attachments: list[UploadFile] = File(default=[]),
+):
+
+    return StreamingResponse(
+        chat_service.chat(
+            user_id=current_user.id,
+            conversation_id=conversation_id,
+            message=message,
+            attachments=attachments,
+        ),
+        media_type="text/plain",
+    )

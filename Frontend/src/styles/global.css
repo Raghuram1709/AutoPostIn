@@ -1,0 +1,279 @@
+@import url("https://fonts.googleapis.com/css2?family=Habibi&family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&family=Overlock:wght@400;700;900&display=swap");
+
+/* Reset*/
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/*Dark Theme*/
+
+.dark {
+  color-scheme: dark;
+
+  --ice-latte:#E4DDD3;
+  --mint:#00A19B;
+  --mint-dark:#007873;
+  --navy:#000428;
+  
+  --background:
+    radial-gradient(
+      circle at center,
+      #00a19b 0%,
+      #008f8a 0%,
+      #005b5d 30%,
+      #00363f 52%,
+      #00182a 75%,
+      #000000 100%
+    );
+
+  --background-solid: #000428;
+
+  --surface: #000a3a;
+  --surface-muted: #05134b;
+  --surface-hover: #0b1a58;
+
+  --text: #e4ddd3;
+  --text-secondary: #8fa7b3;
+  --text-muted: #6f8592;
+
+  --accent: #00a19b;
+  --accent-hover: #2cd9d2;
+
+  --accent-soft: rgba(0, 161, 155, 0.12);
+
+  --border: rgba(0, 161, 155, 0.25);
+
+  --shadow-inset:
+  inset 4px 4px 10px rgba(0, 4, 40, 0.22),
+  inset -4px -4px 10px rgba(255, 255, 255, 0.45);
+
+  --shadow-inset-deep:
+    inset 6px 6px 14px rgba(0, 4, 40, 0.28),
+    inset -6px -6px 14px rgba(255, 255, 255, 0.50);
+
+  --shadow-raised:
+    -4px -4px 10px rgba(255, 255, 255, 0.55),
+    5px 5px 12px rgba(0, 4, 40, 0.25);
+
+  --shadow-raised-mint:
+    -3px -3px 8px rgba(0, 161, 155, 0.12),
+    5px 5px 12px rgba(0, 4, 40, 0.25);
+
+  --font-primary: "Overlock";
+  --font-secondary: "Inter";
+  --font-v3: "Habibi";
+  --font-v4: "JetBrains";
+
+
+}
+
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+
+  background: var(--background);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+
+  color: var(--text);
+
+  
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*Scrollbar*/
+
+.dark::-webkit-scrollbar,
+.dark *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.dark::-webkit-scrollbar-thumb,
+.dark *::-webkit-scrollbar-thumb {
+  background: rgba(0, 161, 155, 0.45);
+  border-radius: 999px;
+}
+
+.dark::-webkit-scrollbar-track,
+.dark *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+/*Glass*/
+
+.dark .glass {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(0, 161, 155, 0.12),
+      rgba(0, 4, 40, 0.6)
+    );
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border: 1px solid var(--border);
+}
+
+.dark .glass-dock {
+  background: color-mix(
+    in srgb,
+    var(--surface) 80%,
+    transparent
+  );
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+
+/*Cards*/
+
+.dark .card {
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  box-shadow: var(--shadow-md);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.dark .card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+
+/* =========================
+   Icon Buttons
+   ========================= */
+
+.dark .icon-button {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+
+  color: var(--text);
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.dark .icon-button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+
+/* =========================
+   Primary Gradient
+   ========================= */
+
+.gradient-primary {
+  background:
+    linear-gradient(
+      135deg,
+      #00a19b,
+      #007873
+    );
+
+  color: #ffffff;
+}
+
+
+/* =========================
+   Text Gradient
+   ========================= */
+
+.text-gradient {
+  background:
+    linear-gradient(
+      135deg,
+      #00a19b,
+      #4de2dc
+    );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  color: transparent;
+}
+
+
+/* =========================
+   Focus Ring
+   ========================= */
+
+.dark .focus-ring {
+  border: 2px solid var(--accent);
+  outline: none;
+
+  box-shadow:
+    0 0 0 4px
+    color-mix(
+      in srgb,
+      var(--accent) 20%,
+      transparent
+    );
+}
+
+
+/* =========================
+   Focus Within
+   ========================= */
+
+.dark .focus-within-ring:focus-within {
+  border-color: var(--accent);
+
+  box-shadow:
+    0 0 0 4px rgba(0, 161, 155, 0.15),
+    var(--shadow-md);
+}
+
+
+/* =========================
+   Premium Shadow
+   ========================= */
+
+.dark .shadow-premium {
+  box-shadow: var(--shadow-xl);
+}
+
+
+/* =========================
+   Reduced Motion
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dark *,
+  .dark *::before,
+  .dark *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
