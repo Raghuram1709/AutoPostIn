@@ -13,6 +13,46 @@
 #     }
 # }
 
+TEMPLATE_SCHEMA = {
+    "type": "function",
+    "function": {
+        "name": "template_picker",
+        "description": (
+            "Retrieves LinkedIn templates for a content category. "
+            "This tool MUST be used before generating LinkedIn content. "
+            "Choose the category that best represents the user's primary "
+            "content intent."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "description": (
+                        "The template category that best matches the user's "
+                        "LinkedIn content request."
+                    ),
+                    "enum": [
+                        "personal branding",
+                        "content promotion",
+                        "contrarian",
+                        "case study",
+                        "engagement",
+                        "product",
+                        "storytelling",
+                        "strategy",
+                        "educational",
+                        "advice",
+                    ],
+                }
+            },
+            "required": ["category"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+}
+
 SCHEDULE_SCHEMA = {
     "type": "function",
     "function": {

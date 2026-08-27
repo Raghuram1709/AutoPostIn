@@ -55,10 +55,10 @@ client_02 = OpenAI(
     api_key=settings.GROQ_API_KEY,
 )
 
-GENERAL_MODEL = "nvidia/nemotron-4-340b-instruct"
+GENERAL_MODEL = "meta/llama-3.2-90b-vision-instruct"
 NVIDIA_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
-GROQ_MODEL_V1 = "llama-3.3-70b-versatile"
-GROQ_MODEL_V2 = "llama-3.1-8b-instant"
+GROQ_MODEL_V1 = "qwen/qwen3.6-27b"
+GROQ_MODEL_V2 = "qwen/qwen3.8-27b"
 
 
 # print("Testing NVIDIA...")

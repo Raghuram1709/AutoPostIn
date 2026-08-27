@@ -1,6 +1,7 @@
-from app.tools.defintions import ROADMAP_SCHEMA, SCHEDULE_SCHEMA
+from app.tools.defintions import TEMPLATE_SCHEMA
 from app.services.roadmap_service import roadmap_service
 from app.services.schedule_service import schedule_service
+from app.services.template_picker_service import template_picker
 from app.schemas.schedule import SchedulePostInput
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -25,6 +26,11 @@ TOOL_REGISTRY = {
     #     handler=schedule_service.schedule_post,
     #     input_model=SchedulePostInput
     # )
+    "template_picker" : ToolDefinition(
+        schema=TEMPLATE_SCHEMA,
+        handler=template_picker.get_template_by_category,
+        input_model=None
+    )
 }
 
 TOOLS_SCHEMA = [

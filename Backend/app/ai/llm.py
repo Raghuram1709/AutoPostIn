@@ -1,4 +1,4 @@
-from app.core.config import client_01, client_02, NVIDIA_MODEL, GROQ_MODEL_V1, GROQ_MODEL_V2
+from app.core.config import client_01, client_02, NVIDIA_MODEL, GROQ_MODEL_V1, GROQ_MODEL_V2, GENERAL_MODEL
 from app.services.document_service import ParsedDocument
 from app.schemas.roadmap import RoadmapOutput
 from app.ai.prompts import GENERAL_SYSTEM_PROMPT
@@ -14,7 +14,7 @@ class LLM:
     ):
         print("LLm called...")
         return client_02.chat.completions.create(
-            model=GROQ_MODEL_V1,
+            model=GROQ_MODEL_V2,
             messages= [
                 {
                     "role": "system",

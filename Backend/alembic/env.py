@@ -10,6 +10,8 @@ from app.models.conversation import Conversation
 from app.models.message import Message
 from app.models.attachment import Attachment
 from app.models.roadmap import Roadmap
+from app.models.template import Template
+from app.models.template_section import TemplateSection
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

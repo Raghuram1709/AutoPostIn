@@ -36,11 +36,9 @@ class ToolManager:
 
         # 1. Parse raw arguments from LLM
         # --------------------------------------------------
-
+        raw_arguments = tool_call["arguments"]
         try:
-            arguments = json.loads(
-                tool_call["arguments"]
-            )
+            arguments = json.loads(raw_arguments)
         except json.JSONDecodeError as e:
             raise ValueError(
                 f"Invalid JSON arguments for "
@@ -62,8 +60,7 @@ class ToolManager:
                     f"'{tool_name}': {e}"
                 ) from e
 
-        else:
-            validated = None
+            arguments = validated.model_dump()
 
         # 3. Store the tool call
         # -------------------------------------------------
@@ -71,7 +68,7 @@ class ToolManager:
             conversation=self.context.conversation,
             tool_call_id=tool_call["id"],
             tool_name=tool_name,
-            arguments=arguments,
+            arguments=raw_arguments,
         )
 
         # 4. Execute handler
@@ -80,18 +77,11 @@ class ToolManager:
         print("Executing tool...")
         try:
 
-            if validated is None:
-                result = handler(
-                    context=self.context
-                )
-
-            else:
-                result = handler(
+           result = handler(
                     context=self.context,
-                    **validated.model_dump()
-                )
-
-            if inspect.isawaitable(result):
+                    **arguments
+            )
+           if inspect.isawaitable(result):
                 result = await result
 
         except Exception:
