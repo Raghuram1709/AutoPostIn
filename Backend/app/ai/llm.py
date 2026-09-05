@@ -14,7 +14,7 @@ class LLM:
     ):
         print("LLm called...")
         return client_02.chat.completions.create(
-            model=GROQ_MODEL_V2,
+            model=GROQ_MODEL_V1,
             messages= [
                 {
                     "role": "system",
@@ -31,18 +31,22 @@ class LLM:
             self,
             *,
             system_prompt: str,
-            user_prompt: str
+            user_prompt: str,
+            output_format
     ):
         print("strucutred llm called...")
-        return client_01.responses.parse(
-            model=NVIDIA_MODEL,
-            instructions= system_prompt,
-            input= user_prompt,
+        respone = client_02.beta.chat.completions.parse(
+            model=GROQ_MODEL_V2,
+             messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
             temperature=0.5,
-            text_format=RoadmapOutput
+            response_format=output_format
         )
+        return respone.choices[0].message.parsed
         
 
 
-general_llm = LLM()
+llm = LLM()
 

@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from app.api.routes.chat_route import router as chat_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.conversation_route import router as conversation_router
-
+from app.api.routes.draft_route import router as draft_router
 
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
@@ -37,4 +37,10 @@ app.include_router(
     conversation_router,
     prefix="/conversation",
     tags=["conversation"]
+)
+
+app.include_router(
+    draft_router,
+    prefix="/draft",
+    tags=["draft"],
 )

@@ -1,6 +1,6 @@
 import { supabase } from "../lib/supabase";
 
-const BASE_URL = "http://localhost:8000";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export async function apiFetch(
   path: string,
@@ -22,11 +22,7 @@ export async function apiFetch(
     if (session?.access_token) {
       headers.set("Authorization", `Bearer ${session.access_token}`);
     }
-
-    console.log("Request URL:", `${BASE_URL}${path}`);
-    console.log("Request headers:", [...headers.entries()]);
-    console.log("Body:", init.body);
-
+    
     const response = await fetch(`${BASE_URL}${path}`, {
       ...init,
       headers,

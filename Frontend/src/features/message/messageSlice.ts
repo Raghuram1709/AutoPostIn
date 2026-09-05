@@ -55,6 +55,28 @@ const messageSlice = createSlice({
     setMessageError(state, action: PayloadAction<string | null>) {
       state.error = action.payload;
     },
+    setGeneratedPost(
+      state,
+      action: PayloadAction<{
+        id: string;
+        content: string;
+        hashtags: string[];
+      }>,
+    ) {
+      const message = state.messages.find(
+        (message) => message.id === action.payload.id,
+      );
+
+      if (!message) {
+        return;
+      }
+
+      message.type = "generated_post";
+
+      message.content = action.payload.content;
+
+      message.hashtags = action.payload.hashtags;
+    },
   },
 });
 
@@ -67,6 +89,7 @@ export const {
   setMessageLoading,
   setStreaming,
   setMessageError,
+  setGeneratedPost
 } = messageSlice.actions;
 
 export default messageSlice.reducer;

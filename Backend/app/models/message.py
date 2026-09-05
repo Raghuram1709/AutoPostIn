@@ -5,7 +5,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.database import Base
-from app.models.enums import MessageRole
+from app.models.enums import MessageRole, MessageType
 
 
 class Message(Base):
@@ -29,6 +29,15 @@ class Message(Base):
         nullable=False,
     )
 
+    type: Mapped[MessageType] = mapped_column(
+    Enum(
+        MessageType,
+        name="message_type",
+        values_callable=lambda enum: [e.value for e in enum],
+    ),
+    nullable=False,
+    default=MessageType.MESSAGE,
+)
 
     content: Mapped[str] = mapped_column(
         Text,
@@ -48,5 +57,11 @@ class Message(Base):
     attachments = relationship(
         "Attachment",
         back_populates="message",
+        cascade="all, delete-orphan",
+    )
+    generated_post = relationship(
+        "GeneratedPost",
+        back_populates="message",
+        uselist=False,
         cascade="all, delete-orphan",
     )

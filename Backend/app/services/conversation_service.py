@@ -1,6 +1,7 @@
 from uuid import UUID
 from sqlalchemy.orm import Session
-from app.models.enums import MessageRole
+from app.models.enums import MessageRole, MessageType
+from app.schemas.generatePost import GeneratedPost
 from app.repositories.conversation_repository import (
     ConversationRepository,
 )
@@ -10,13 +11,15 @@ from app.repositories.message_repository import (
 from app.repositories.attachment_repository import (
     AttachmentRepository,
 )
+from app.repositories.generate_post_repository import GeneratedPostRepository
+
 from app.runtime.conversation import Conversation
 from app.runtime.message import Message
 from app.runtime.attachment import Attachment
 from app.runtime.conversation_manager import (
     conversation_manager,
 )
-
+from app.utils.generate_conversation_code import generate_conversation_code
 
 
 class ConversationService:
@@ -30,6 +33,7 @@ class ConversationService:
         self.conversations = ConversationRepository(db)
         self.messages = MessageRepository(db)
         self.attachments = AttachmentRepository(db)
+        self.generated_posts = GeneratedPostRepository(db)
 
     # ---------------------------------------------------------
     # Conversation
@@ -45,6 +49,7 @@ class ConversationService:
         conversation_model = self.conversations.create(
             user_id=user_id,
             title=title,
+            code=generate_conversation_code()
         )
 
         self.db.flush()
@@ -53,6 +58,7 @@ class ConversationService:
             id=str(conversation_model.id),
             user_id=str(user_id),
             title=conversation_model.title,
+            code=conversation_model.code
         )
 
         self.db.commit()
@@ -63,34 +69,36 @@ class ConversationService:
 
     def load(
         self,
-        conversation_id: str,
+        conversation_code: str,
+        user_id
     ) -> Conversation:
-        conversation_id = UUID(conversation_id)
         runtime = conversation_manager.get(
-            str(conversation_id)
+            conversation_code
         )
 
         if runtime:
             return runtime
 
-        conversation_model = self.conversations.get(
-            conversation_id
+        result = self.conversations.get(
+            conversation_code,
+            user_id
         )
-
-        if conversation_model is None:
+        if result: print(result)
+        if result is None:
             raise ValueError(
                 "Conversation not found."
             )
-
+        conversation = result["conversation"]
+        messages = result["messages"]
+        print(conversation.id, messages)
         runtime = Conversation(
-            id=str(conversation_model.id),
-            user_id=str(conversation_model.user_id),
-            title=conversation_model.title,
+            id=str(conversation.id),
+            user_id=str(conversation.user_id),
+            code=conversation.code,
+            title=conversation.title,
         )
 
-        for message in self.messages.list_by_conversation(
-            conversation_model.id
-        ):
+        for message in messages:
             runtime.messages.append(
                 Message(
                     role=message.role.value,
@@ -98,18 +106,18 @@ class ConversationService:
                 )
             )
 
-        for attachment in self.attachments.list_by_conversation(
-            conversation_model.id
-        ):
-            runtime.attachments.append(
-                Attachment(
-                    id=str(attachment.id),
-                    filename=attachment.filename,
-                    mime_type=attachment.mime_type,
-                    storage_path=attachment.storage_path,
-                    extracted_text=attachment.extracted_text,
-                )
-            )
+        # for attachment in self.attachments.list_by_conversation(
+        #     conversation_model.id
+        # ):
+        #     runtime.attachments.append(
+        #         Attachment(
+        #             id=str(attachment.id),
+        #             filename=attachment.filename,
+        #             mime_type=attachment.mime_type,
+        #             storage_path=attachment.storage_path,
+        #             extracted_text=attachment.extracted_text,
+        #         )
+        #     )
 
         conversation_manager.add(runtime)
 
@@ -126,7 +134,11 @@ class ConversationService:
         message: str,
         attachments: list[Attachment]
     ) -> None:
-        print(">>> add_user_turn called")
+        
+        print(">>> ADD USER TURN")
+        print(">>> conversation.id:", conversation.id)
+        print(">>> conversation.code:", conversation.code)
+        print(">>> message:", message)
 
         conversation.add_user(message)
 
@@ -138,6 +150,10 @@ class ConversationService:
 
         self.db.flush()
 
+        print(">>> MESSAGE CREATED")
+        print(">>> message.id:", message_model.id)
+        print(">>> message.conversation_id:", message_model.conversation_id)
+        
         for attachment in attachments:
 
             conversation.add_attachment(attachment)
@@ -164,6 +180,7 @@ class ConversationService:
         *,
         conversation: Conversation,
         content: str,
+
     ) -> None:
 
         conversation.add_assistant(content)
@@ -252,3 +269,31 @@ class ConversationService:
             str(conversation_id)
         )
 
+
+def add_generated_post(
+    self,
+    *,
+    conversation: Conversation,
+    post,
+) -> GeneratedPost:
+
+    conversation.add_generated_post(post)
+
+    message_model = self.messages.create(
+        conversation_id=UUID(conversation.id),
+        role=MessageRole.ASSISTANT,
+        content=post.content,
+        message_type=MessageType.GENERATED_POST,
+    )
+
+    self.db.flush()
+
+    generated_post = self.generated_posts.create(
+        message_id=message_model.id,
+        title=post.title,
+        content=post.content,
+    )
+
+    self.db.commit()
+
+    return generated_post

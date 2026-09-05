@@ -38,7 +38,7 @@ export const SignUpForm: React.FC = () => {
       }
       if (data) {
         console.log(data)
-        navigate("/")
+        navigate("/chat")
       }
       
 

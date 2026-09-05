@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from app.models.enums import MessageRole
+from app.models.enums import MessageRole, MessageType
 from app.models.message import Message
 from app.repositories.base_repository import BaseRepository
 
@@ -15,11 +15,13 @@ class MessageRepository(BaseRepository):
         conversation_id: UUID,
         role: MessageRole,
         content: str,
+        message_type: MessageType = MessageType.MESSAGE
     ) -> Message:
 
         message = Message(
             conversation_id=conversation_id,
             role=role,
+            type=message_type,
             content=content,
         )
 

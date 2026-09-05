@@ -106,5 +106,5 @@ class ToolManager:
             tool_call_id=tool_call["id"],
             result=tool_result,
         )
-
+        
         return result

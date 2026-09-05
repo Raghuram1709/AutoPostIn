@@ -6,9 +6,13 @@ from typing import Any
 class Message:
     role: str
     content: str | None = None
+    type: str = "message"
+
+    generated_post: dict[str, Any] | None = None
 
     tool_calls: list[dict[str, Any]] | None = None
     tool_call_id: str | None = None
+
 
     def to_openai(self) -> dict[str, Any]:
         message = {

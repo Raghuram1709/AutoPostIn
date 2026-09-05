@@ -1,9 +1,8 @@
 import json
-
-from app.ai.llm import general_llm
-from app.runtime.conversation import Conversation
+from app.ai.llm import llm
 from app.tools.tool_manager import ToolManager
 from app.tools.registry import TOOLS_SCHEMA
+from app.schemas.generatePost import GeneratedPost
 
 class Agent:
 
@@ -18,7 +17,7 @@ class Agent:
             count += 1
             print("count value:",{count})
             print(json.dumps(context.conversation.get_messages(), indent=2))
-            response = general_llm.generate(
+            response = llm.generate(
                 messages=context.conversation.get_messages(),
                 tools=TOOLS_SCHEMA
             )
@@ -43,7 +42,10 @@ class Agent:
 
                     assistant_text += delta.content
 
-                    yield delta.content
+                    yield {
+                        "type": "message",
+                        "content": delta.content,
+                    }
 
                 # --------------------------
                 # Collect tool calls
@@ -96,9 +98,29 @@ class Agent:
             # ------------------------------------
             print(tool_calls.values())
             for tool in tool_calls.values():
-                
+
                 print(tool)
                 print("calling the tool")
-                await tool_manager.execute(tool_call=tool,)
+
+                result = await tool_manager.execute(
+                    tool_call=tool,
+                )
+
+                print("Tool result:", result)
+
+                if isinstance(result, GeneratedPost):
+
+                    # Store the latest generated post
+                    context.generated_post = result
+
+                    # Send structured event to frontend
+                    yield {
+                        "type": "generated_post",
+                        "content": result.content,
+                    }
+
+                    # Generation is complete.
+                    # Don't call the general LLM again.
+                    return
 
 agent = Agent()

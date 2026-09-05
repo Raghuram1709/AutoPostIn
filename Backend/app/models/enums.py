@@ -7,6 +7,9 @@ class MessageRole(str, Enum):
     SYSTEM = "system"
     TOOL = "tool"
 
+class MessageType(str, Enum):
+    MESSAGE = "message"
+    GENERATED_POST ="generated_post"
 
 class MessageStatus(str, Enum):
     STREAMING = "streaming"

@@ -1,5 +1,5 @@
 from fastapi import UploadFile
-
+import json
 from app.ai.agent import agent
 from app.services.conversation_service import ConversationService
 from app.services.document_service import DocumentService
@@ -22,24 +22,40 @@ class ChatService:
         self,
         *,
         user_id: str,
-        conversation_id: str | None,
+        conversation_code: str | None,
         message: str,
         attachments: list[UploadFile],
     ):
+        print("====================================")
+        print("CHAT REQUEST")
+        print("user_id:", user_id)
+        print("conversation_code:", repr(conversation_code))
+        print("message:", message)
+        print("====================================")
 
-
-        if conversation_id:
-
+        if conversation_code is not None:
+            print(">>> EXISTING CONVERSATION")
             conversation = self.conversation_service.load(
-                conversation_id=conversation_id,
+                conversation_code=conversation_code,
+                user_id=user_id
             )
+            print(
+                    ">>> USING EXISTING CONVERSATION:",
+                    conversation.id,
+                    conversation.code,
+                )
 
         else:
-
+            print(">>> New Conversation is Created...")
             conversation = self.conversation_service.create(
                 user_id=user_id,
             )
-
+            print(
+                ">>> CREATED NEW CONVERSATION:",
+                conversation.id,
+                conversation.code,
+            )
+        print("conversation loaded:", conversation)
         parsed_attachments = []
 
         for file in attachments:
@@ -83,6 +99,6 @@ class ChatService:
             conversation=conversation,
             conversation_service=self.conversation_service,
         )
-        async for chunk in agent.run(context=context
+        async for event in agent.run(context=context
         ):
-            yield chunk
+            yield json.dumps(event) + "\n"

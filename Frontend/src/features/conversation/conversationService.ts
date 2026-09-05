@@ -15,9 +15,25 @@ export const conversationService = {
       throw new Error("Failed to load conversations.");
     }
 
-    return await response.json();
+    const data = await response.json();
+    return data
   },
 
+  async getConversation(conversationCode: string): Promise<Conversation> {
+    console.log("loading conversation....")
+    const response = await apiFetch(`/conversation/${conversationCode}/messages`, {
+      method:'GET'
+    });
+    
+    if (!response.ok) {
+      throw new Error("Failed to load conversations.");
+    }
+
+    const data = await response.json();
+    console.log("loaded data:", data)
+    return data
+  },
+  
   async createConversation(): Promise<Conversation> {
     const response = await apiFetch("/conversation", {
       method: 'POST'
@@ -27,7 +43,9 @@ export const conversationService = {
       throw new Error("Failed to create conversation.");
     }
 
-    return await response.json();
+    const data = await response.json();
+    console.log("create con respone: ", data);
+    return data;
   },
 
   async deleteConversation(id: string): Promise<void> {

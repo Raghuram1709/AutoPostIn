@@ -1,5 +1,4 @@
 import type { AppDispatch, RootState } from "../../store/store";
-
 import type { SendMessagePayload } from "./messageTypes";
 
 import {
@@ -9,6 +8,7 @@ import {
   setMessageError,
   setMessageLoading,
   setStreaming,
+  setGeneratedPost
 } from "./messageSlice";
 
 import { messageService } from "./messageService";
@@ -19,9 +19,8 @@ export const sendMessage =
   ({ message, attachments }: SendMessagePayload) =>
     async (dispatch: AppDispatch, getState: () => RootState) => {
     const userMessageId = crypto.randomUUID();
-    const assistantMessageId = crypto.randomUUID();
+      const assistantMessageId = crypto.randomUUID();
 
-    
     dispatch(setMessageError(null));
     dispatch(setMessageLoading(true));
 
@@ -30,12 +29,11 @@ export const sendMessage =
       // Ensure conversation exists
       //--------------------------------------------------
 
-      let conversationId = getState().conversation.activeConversationId;
-
-      if (!conversationId) {
+      let conversationCode = getState().conversation.activeConversationCode;
+      console.log("conversation code inside msg thunk:", conversationCode);
+      if (!conversationCode) {
         const conversation = await createConversation()(dispatch, getState);
-
-        conversationId = conversation.id;
+        conversationCode = conversation.code
       }
 
       dispatch(
@@ -64,19 +62,37 @@ export const sendMessage =
 
       await messageService.streamMessage(
         {
-          conversationId,
+          conversationCode,
           message,
           attachments,
         },
-        (chunk) => {
-          dispatch(
-            appendAssistantChunk({
-              id: assistantMessageId,
-              chunk,
-            }),
-          );
+
+        (event) => {
+          if (event.type === "message") {
+            dispatch(
+              appendAssistantChunk({
+                id: assistantMessageId,
+                chunk: event.content,
+              }),
+            );
+
+            return;
+          }
+
+          if (event.type === "generated_post") {
+            dispatch(
+              setGeneratedPost({
+                id: assistantMessageId,
+                content: event.content,
+                hashtags: event.hashtags,
+              }),
+            );
+
+            return;
+          }
         },
       );
+      return conversationCode
     } catch (error) {
       dispatch(
         setMessageError(
@@ -86,5 +102,6 @@ export const sendMessage =
     } finally {
       dispatch(setStreaming(false));
       dispatch(setMessageLoading(false));
-    }
+      }
+      
   };

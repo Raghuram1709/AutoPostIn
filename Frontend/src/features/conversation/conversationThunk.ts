@@ -7,10 +7,11 @@ import { conversationService } from "./conversationService";
 import {
   addConversation,
   removeConversation,
-  setActiveConversation,
+  setActiveConversationCode,
   setConversationError,
   setConversationLoading,
   setConversations,
+  setActiveConversation
 } from "./conversationSlice";
 
 export const loadConversations = () => async (dispatch: AppDispatch) => {
@@ -32,6 +33,36 @@ export const loadConversations = () => async (dispatch: AppDispatch) => {
   }
 };
 
+export const loadConversation = (conversationCode: string) => async (dispatch: AppDispatch) => {
+  dispatch(setConversationLoading(true));
+  dispatch(setConversationError(null));
+  dispatch(setActiveConversationCode(conversationCode));
+
+
+  try {
+    const data = await conversationService.getConversation(conversationCode);
+    console.log("conversation in load conversation: ", data)
+    dispatch(
+      setActiveConversation({
+        id: data.id,
+        user_id: data.user_id,
+        code: data.code,
+        title: data.title,
+        attachments: data.attachments,
+      }),
+    );
+
+  } catch (error) {
+    dispatch(
+      setConversationError(
+        error instanceof Error ? error.message : "Something went wrong.",
+      ),
+    );
+  } finally {
+    dispatch(setConversationLoading(false));
+  }
+};
+
 export const createConversation = () => async (
     dispatch: AppDispatch,
     _getState: () => RootState
@@ -41,10 +72,10 @@ export const createConversation = () => async (
 
   try {
     const conversation = await conversationService.createConversation();
-    console.log(conversation)
+    console.log("conversation inside conversation thunk after creating the conversation: ",conversation)
     dispatch(addConversation(conversation));
-
-    dispatch(setActiveConversation(conversation.id));
+    console.log("conversation code in conversation thunk:", conversation.code)
+    dispatch(setActiveConversationCode(conversation.code));
 
     return conversation;
   } catch (error) {

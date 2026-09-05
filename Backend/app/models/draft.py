@@ -1,37 +1,57 @@
 import uuid
+from datetime import datetime
 
-from sqlalchemy import Enum, ForeignKey, Text
+from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import func
 
 from app.database.database import Base
-from app.models.enums import DraftStatus
-from app.models.mixins import TimestampMixin, UUIDMixin
 
 
-class Draft(UUIDMixin, TimestampMixin, Base):
+class Draft(Base):
     __tablename__ = "drafts"
 
-    schedule_id: Mapped[uuid.UUID] = mapped_column(
+    id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("schedules.id", ondelete="CASCADE"),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+
+    profile_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    generated_post_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("generated_posts.id", ondelete="CASCADE"),
         nullable=False,
         unique=True,
         index=True,
     )
 
-    content: Mapped[str] = mapped_column(
-        Text,
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
         nullable=False,
     )
 
-    status: Mapped[DraftStatus] = mapped_column(
-        Enum(DraftStatus, name="draft_status"),
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
         nullable=False,
-        default=DraftStatus.GENERATED,
     )
 
-    schedule = relationship(
-        "Schedule",
+    profile = relationship(
+        "Profile",
+        back_populates="drafts",
+    )
+
+    generated_post = relationship(
+        "GeneratedPost",
         back_populates="draft",
     )

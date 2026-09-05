@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from typing import Any
-
+from app.schemas.generatePost import GeneratedPost
 from app.runtime.message import Message
 from app.runtime.attachment import Attachment
 
@@ -9,8 +9,8 @@ from app.runtime.attachment import Attachment
 class Conversation:
     id: str
     user_id: str
+    code: str 
     title: str | None = None
-
     messages: list[Message] = field(default_factory=list)
     attachments: list[Attachment] = field(default_factory=list)
 
@@ -40,6 +40,23 @@ class Conversation:
             )
         )
 
+    def add_generated_post(
+    self,
+    post: GeneratedPost,
+    ) -> None:
+
+        self.messages.append(
+            Message(
+                role="assistant",
+                content=post.content,
+                type="generated_post",
+                generated_post={
+                    "title": post.title,
+                    "content": post.content,
+                },
+            )
+        )
+    
     def add_tool_call(
         self,
         *,

@@ -10,7 +10,6 @@ router = APIRouter()
 
 
 @router.post("/")
-@router.post("/")
 def create(
     current_user: CurrentUser = Depends(get_current_user),
     conversation_service: ConversationService = Depends(
@@ -25,6 +24,7 @@ def create(
     return {
         "id": conversation.id,
         "title": conversation.title,
+        "code": conversation.code
     }
 
 
@@ -39,9 +39,9 @@ def list_conversations(
         user_id=current_user.id,
     )
 
-@router.get("/{conversation_id}")
+@router.get("/{conversation_code}/messages")
 def get_conversation(
-    conversation_id: str,
+    conversation_code: str,
     current_user: CurrentUser = Depends(get_current_user),
    conversation_service: ConversationService = Depends(
            get_conversation_service
@@ -49,15 +49,10 @@ def get_conversation(
 ):
 
     conversation = conversation_service.load(
-        conversation_id=conversation_id,
+        conversation_code=conversation_code,
+        user_id=current_user.id
     )
-
-    # Optional ownership check
-    if conversation.user_id != str(current_user.id):
-        raise PermissionError(
-            "You don't have access to this conversation."
-        )
-
+    
     return conversation
 
 
@@ -67,6 +62,7 @@ def delete_conversation(
     current_user: CurrentUser = Depends(get_current_user),
     conversation_service: ConversationService = Depends(
         get_conversation_service
+        
     ),
 ):
     

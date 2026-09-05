@@ -21,17 +21,18 @@ async def chat(
     current_user: CurrentUser = Depends(get_current_user),
     chat_service: ChatService = Depends(get_chat_service),
 
-    conversation_id: str | None = Form(None),
+    conversation_code: str | None = Form(None),
     message: str = Form(...),
     attachments: list[UploadFile] = File(default=[]),
 ):
+    print("in chat Route conversation code:", conversation_code)
 
     return StreamingResponse(
         chat_service.chat(
             user_id=current_user.id,
-            conversation_id=conversation_id,
+            conversation_code=conversation_code,
             message=message,
             attachments=attachments,
         ),
-        media_type="text/plain",
+        media_type="application/x-ndjson"
     )

@@ -9,13 +9,22 @@ import AuthLayout from '../layouts/AuthLayout';
 import { SignInForm } from '../components/auth/SignIn';
 import Post from '../pages/posts/Post';
 import Drafts from '../pages/Drafts/Drafts';
+import ProtectedRoute from './ProtectedRoute';
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <DashboardLayout />,
+    element: (
+      <ProtectedRoute>
+        <DashboardLayout />
+      </ProtectedRoute>
+    ),
     children: [
-      { index: true, element: <AIChat /> },
+      {path: 'chat', element: <AIChat /> },
+      {
+        path: 'chat/:conversationCode',
+        element: <AIChat/>
+      },
       {
         path: 'posts',
         children: [

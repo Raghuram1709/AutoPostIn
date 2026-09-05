@@ -53,6 +53,39 @@ TEMPLATE_SCHEMA = {
     },
 }
 
+GENERATE_POST_SCHEMA = {
+    "type": "function",
+    "function": {
+        "name": "generate_post",
+        "description": (
+            "Generate a high-quality structured LinkedIn post using "
+            "the provided context. Use this tool both for creating a "
+            "new post and for modifying an existing generated post. "
+            "When modifying an existing post, preserve its existing "
+            "template and structure unless the user explicitly "
+            "requests a template or structural change."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "prompt": {
+                    "type": "string",
+                    "description": (
+                        "A complete instruction for generating or "
+                        "modifying the LinkedIn post. For a new post, "
+                        "include the user's request, selected template, "
+                        "template instructions, and relevant context. "
+                        "For a modification, include the existing "
+                        "generated post and the user's requested changes."
+                    ),
+                }
+            },
+            "required": ["prompt"],
+        },
+    },
+}
+
+
 SCHEDULE_SCHEMA = {
     "type": "function",
     "function": {

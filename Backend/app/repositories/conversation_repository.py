@@ -1,8 +1,9 @@
 from uuid import UUID
 
 from sqlalchemy import select
-
+from fastapi import HTTPException
 from app.models.conversation import Conversation
+from app.models.message import Message
 from app.repositories.base_repository import BaseRepository
 
 
@@ -13,11 +14,13 @@ class ConversationRepository(BaseRepository):
         *,
         user_id: UUID,
         title: str | None = None,
+        code
     ) -> Conversation:
 
         conversation = Conversation(
             user_id=user_id,
             title=title,
+            code=code
         )
 
         self.db.add(conversation)
@@ -26,13 +29,34 @@ class ConversationRepository(BaseRepository):
 
     def get(
         self,
-        conversation_id: UUID,
+        conversation_code,
+        user_id
     ) -> Conversation | None:
 
-        return self.db.get(
-            Conversation,
-            conversation_id,
+        conversation = (
+                self.db.query(Conversation)
+                .filter(Conversation.code == conversation_code,
+                        Conversation.user_id == user_id)
+                .first()
+            )
+
+        if not conversation:
+            raise HTTPException(
+                    status_code=404,
+                    detail="Conversation not found"
+            )
+
+        messages = (
+                self.db.query(Message)
+                .filter(Message.conversation_id == conversation.id)
+                .order_by(Message.created_at)
+                .all()
         )
+        
+        return {
+            "conversation": conversation,
+            "messages": messages
+        }
 
     def list_by_user(
         self,

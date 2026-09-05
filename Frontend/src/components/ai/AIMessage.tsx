@@ -1,23 +1,26 @@
+
+import type { Message } from "../../features/message/messageTypes";
+
 interface Props {
-  message: string;
+  message: Message;
 }
 
 export const AIMessage = ({ message }: Props) => {
+  const isGeneratedPost = message.type === "generated_post"
   return (
-    <div className="flex justify-start">
+    <div className="ai-message">
       <div
-        className="
-          max-w-[900px]
-          rounded-3xl
-          bg-surface
-          px-5
-          py-3
-          shadow-card
-          font-body
-        "
+        className="ai-content"
       >
-        {message}
+        {message.content}
       </div>
+
+      {isGeneratedPost && (
+        <div className="action-btns">
+          <button onClick={() => console.log("saved to drafts")}>save</button>
+          <button>post</button>
+        </div>
+      )}
     </div>
   );
 };

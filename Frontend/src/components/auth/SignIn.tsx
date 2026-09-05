@@ -39,7 +39,7 @@ export const SignInForm: React.FC = () => {
         throw error;
       }
       if (data) {
-        navigate("/")
+        navigate("/chat")
       }
       // console.log("Login data:",data);
       setIsSuccess(true);

@@ -3,7 +3,8 @@ import type { Conversation, ConversationState } from "./conversationTypes";
 
 const initialState: ConversationState = {
   conversations: [],
-  activeConversationId: null,
+  activeConversation: null ,
+  activeConversationCode: null,
   loading: false,
   error: null,
 };
@@ -35,13 +36,19 @@ const conversationSlice = createSlice({
         (c) => c.id !== action.payload,
       );
 
-      if (state.activeConversationId === action.payload) {
-        state.activeConversationId = null;
+      if (state.activeConversationCode === action.payload) {
+        state.activeConversationCode = null;
       }
     },
-
-    setActiveConversation(state, action: PayloadAction<string | null>) {
-      state.activeConversationId = action.payload;
+    setActiveConversation(
+      state,
+      action: PayloadAction<Conversation>
+    ) {
+      state.activeConversation = action.payload;
+    },
+    setActiveConversationCode(state, action: PayloadAction<string | null>) {
+      
+      state.activeConversationCode = action.payload
     },
 
     setConversationLoading(state, action: PayloadAction<boolean>) {
@@ -54,7 +61,7 @@ const conversationSlice = createSlice({
 
     clearConversations(state) {
       state.conversations = [];
-      state.activeConversationId = null;
+      state.activeConversationCode = null;
     },
   },
 });
@@ -65,6 +72,7 @@ export const {
   updateConversation,
   removeConversation,
   setActiveConversation,
+  setActiveConversationCode,
   setConversationLoading,
   setConversationError,
   clearConversations,

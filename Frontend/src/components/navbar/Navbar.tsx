@@ -11,7 +11,7 @@ const Navbar = () => {
     <header>
       {/* Logo */}
       <Link
-        to="/"
+        to="/chat"
         className="logo"
       > 
         AutoPostIn

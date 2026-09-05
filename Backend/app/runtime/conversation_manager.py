@@ -18,9 +18,9 @@ class ConversationManager:
 
     def get(
         self,
-        conversation_id: str,
+        conversation_code: str,
     ) -> Conversation | None:
-        return self._conversations.get(conversation_id)
+        return self._conversations.get(conversation_code)
 
     def exists(
         self,

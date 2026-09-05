@@ -1,14 +1,23 @@
+import {type Message } from "../message/messageTypes";
+
 export interface Conversation {
   id: string;
-  title: string;
-  createdAt: string;
-  updatedAt: string;
+  user_id: string;
+  code: string;
+  title: string | null;
+  attachments: unknown[];
+}
+
+export interface ConversationResponse extends Conversation {
+  messages: Message[];
 }
 
 export interface ConversationState {
   conversations: Conversation[];
 
-  activeConversationId: string | null;
+  activeConversation: Conversation | null;
+
+  activeConversationCode: string | null;
 
   loading: boolean;
 

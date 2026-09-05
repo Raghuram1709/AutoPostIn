@@ -1,31 +1,29 @@
 import { apiFetch } from "../../services/axiosInstance";
+import type { StreamEvent } from "./messageTypes";
 
 interface StreamMessageParams {
-  conversationId: string;
+  conversationCode: string;
   message: string;
   attachments: File[];
 }
 
 export const messageService = {
   async streamMessage(
-    { conversationId, message, attachments }: StreamMessageParams,
-    onChunk: (chunk: string) => void,
-  ) { 
-    console.log("message service called..")
-    const formData = new FormData();
+    { conversationCode, message, attachments }: StreamMessageParams,
+    onEvent: (event: StreamEvent) => void,
+  ) {
+    console.log("message service called..");
 
-    formData.append("conversation_id", conversationId);
+    const formData = new FormData();
+    console.log("conversation code in frontend:", conversationCode);
+    formData.append("conversation_code", conversationCode);
+
     formData.append("message", message);
 
     attachments.forEach((file) => {
       formData.append("attachments", file);
     });
-    console.log(formData);
-    console.log("Sending body:", formData);
 
-    for (const [key, value] of formData.entries()) {
-      console.log(key, value);
-    }
     const response = await apiFetch("/chat", {
       method: "POST",
       body: formData,
@@ -40,8 +38,9 @@ export const messageService = {
     }
 
     const reader = response.body.getReader();
-
     const decoder = new TextDecoder();
+
+    let buffer = "";
 
     while (true) {
       const { value, done } = await reader.read();
@@ -49,8 +48,34 @@ export const messageService = {
       if (done) {
         break;
       }
-      console.log(decoder.decode(value));
-      onChunk(decoder.decode(value));
+
+      buffer += decoder.decode(value, {
+        stream: true,
+      });
+
+      const lines = buffer.split("\n");
+
+      // Keep incomplete line
+      buffer = lines.pop() ?? "";
+
+      for (const line of lines) {
+        if (!line.trim()) {
+          continue;
+        }
+
+        const event: StreamEvent = JSON.parse(line);
+
+        
+
+        onEvent(event);
+      }
+    }
+
+    // Handle remaining buffered data
+    if (buffer.trim()) {
+      const event: StreamEvent = JSON.parse(buffer);
+
+      onEvent(event);
     }
   },
 };

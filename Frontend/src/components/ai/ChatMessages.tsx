@@ -2,11 +2,10 @@ import { useEffect, useRef } from "react";
 import { useAppSelector } from "../../store/hooks";
 import { AIMessage } from "./AIMessage";
 import { UserMessage } from "./UserMessage";
-
+import '../../styles/chatmessage.css'
 export const ChatMessages = () => {
   const messages = useAppSelector((state) => state.message.messages);
 
-  // Reference to the scrollable container
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -18,13 +17,13 @@ export const ChatMessages = () => {
   }, [messages]);
 
   return (
-    <div ref={containerRef} className="h-full overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-8 py-8 pb-48">
+    <div ref={containerRef} className="chat-container">
+      <div className="">
         {messages.map((message) =>
           message.role === "user" ? (
             <UserMessage key={message.id} message={message.content} />
           ) : (
-            <AIMessage key={message.id} message={message.content} />
+            <AIMessage key={message.id} message={message} />
           ),
         )}
       </div>

@@ -1,8 +1,11 @@
 import uuid
+
 from datetime import datetime
+
 from sqlalchemy import DateTime, String, func, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.models.message import Message
 from app.models.mixins import UUIDMixin
 from app.database.database import Base
@@ -15,6 +18,14 @@ class Conversation(UUIDMixin, Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    # Short public identifier
+    code: Mapped[str] = mapped_column(
+        String(8),
+        unique=True,
         nullable=False,
         index=True,
     )
@@ -45,13 +56,14 @@ class Conversation(UUIDMixin, Base):
     )
 
     messages: Mapped[list["Message"]] = relationship(
+        "Message",
         back_populates="conversation",
         cascade="all, delete-orphan",
         order_by="Message.created_at",
     )
 
     attachments = relationship(
-    "Attachment",
-    back_populates="conversation",
-    cascade="all, delete-orphan",
-)
+        "Attachment",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+    )
